@@ -28,10 +28,7 @@ function verifyStoreToken(token, store, reqUser) {
   }
 }
 
-/**
- * Resolves the active store from X-Store-Id header, storeId query, or body.
- * Validates store existence, ownership, and MPIN unlock token when configured.
- */
+
 const attachStoreContext = async (req, res, next) => {
   try {
     const rawStoreId =
@@ -90,9 +87,7 @@ const attachStoreContext = async (req, res, next) => {
   }
 };
 
-/**
- * Applies active store (or user fallback) filter onto a Mongoose query object.
- */
+
 const applyStoreScope = (query, req) => {
   if (req.storeId) {
     query.store = req.storeId;
