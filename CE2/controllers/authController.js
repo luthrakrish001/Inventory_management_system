@@ -1,9 +1,7 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
-/**
- * Generate JWT signed token
- */
+
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET || "fallback_secret_key", {
     expiresIn: process.env.JWT_EXPIRES_IN || "7d",
@@ -26,7 +24,7 @@ const registerUser = async (req, res, next) => {
       });
     }
 
-    // Check if user already exists
+    
     const userExists = await User.findOne({ email: email.toLowerCase().trim() });
     if (userExists) {
       return res.status(400).json({
@@ -35,7 +33,7 @@ const registerUser = async (req, res, next) => {
       });
     }
 
-    // Password rule checks matching frontend
+    
     if (password.length < 8) {
       return res.status(400).json({
         success: false,
