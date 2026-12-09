@@ -17,10 +17,7 @@ function getUserOwnerFilter(req) {
   return req.user ? { user: req.user._id } : { user: null };
 }
 
-/**
- * Ensures the MPIN is 4-6 digits and NOT already used by any other store
- * belonging to the same user account.
- */
+
 async function validateUniqueStoreMpin(mpin, ownerFilter, excludeStoreId = null) {
   const normalized = String(mpin || "").trim();
   if (!MPIN_REGEX.test(normalized)) {
@@ -51,10 +48,7 @@ async function hashMpin(mpin) {
   return bcrypt.hash(String(mpin), salt);
 }
 
-/**
- * Ensures the user has at least one store ("Main Store") and attaches any
- * previously storeless records belonging to this user onto it.
- */
+
 async function ensureDefaultStore(req) {
   const ownerFilter = getUserOwnerFilter(req);
   let stores = await Store.find(ownerFilter).sort({ isDefault: -1, createdAt: 1 });
