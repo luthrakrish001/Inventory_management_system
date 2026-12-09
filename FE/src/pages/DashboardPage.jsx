@@ -392,7 +392,7 @@ export default function DashboardPage() {
     [products, sales, todayDateStr]
   );
 
-  // Handlers
+ 
   const handleSaveProduct = async (values, imageData, currentEditing) => {
     const payload = {
       name: values.name.trim(),
