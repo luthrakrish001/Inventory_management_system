@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InventoryPilot | Smart Inventory &amp; Demand Forecasting</title>
+    <script>
+      (function () {
+        try {
+          var theme = sessionStorage.getItem("theme") || "light";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="dashboard-shell">
+      <!-- ============ SIDEBAR ============ -->
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">IP</span>
+          <span class="brand-name">Inventory<strong>Pilot</strong></span>
+        </div>
+
+        <div class="sidebar-store-switcher">
+          <div class="store-switcher-top">
+            <span class="store-switcher-label">Active Store</span>
+            <div class="store-switcher-links">
+              <button
+                type="button"
+                id="lockStoreBtn"
+                class="store-manage-link hidden"
+                title="Lock this store"
+              >
+                🔒 Lock
+              </button>
+              <button
+                type="button"
+                id="manageStoresBtn"
+                class="store-manage-link"
+                title="Add or manage stores and MPINs"
+              >
+                + Manage
+              </button>
+            </div>
+          </div>
+          <select id="storeSwitcherSelect" class="store-switcher-select" aria-label="Switch store"></select>
+        </div>
+
+        <nav class="nav-links">
+          <a href="#dashboard" class="nav-link active" data-section="dashboard">
+            <span class="nav-icon">&#9635;</span> Dashboard
+          </a>
+          <a href="#products" class="nav-link" data-section="products">
+            <span class="nav-icon">&#9636;</span> Sold Products
+          </a>
+          <a href="#sales" class="nav-link" id="navRecordSale">
+            <span class="nav-icon">&#8644;</span> Record Sale
+          </a>
+          <a href="#alerts" class="nav-link" data-section="alerts">
+            <span class="nav-icon">&#9888;</span> Reorder Alerts
+          </a>
+          <a href="#voice" class="nav-link" data-section="voice">
+            <span class="nav-icon">&#127908;</span> Voice Notes
+            <span class="nav-badge hidden" id="voiceNavBadge">0</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer"></div>
+      </aside>
+
+      <!-- ============ MAIN CONTENT ============ -->
+      <div class="main-wrapper">
+        <header class="topbar">
+          <div class="topbar-row-primary">
+            <div class="search-box">
+              <input type="text" id="searchInput" placeholder="Search products by name..." />
+            </div>
+
+            <div class="topbar-account-group">
+              <button
+                type="button"
+                id="themeToggleBtn"
+                class="theme-toggle-btn"
+                aria-label="Toggle theme"
+                title="Toggle theme"
+              >
+                🌙
+              </button>
+
+              <div class="topbar-user">
+                <div class="topbar-avatar" id="topbarAvatar">—</div>
+                <div class="topbar-user-info">
+                  <span class="topbar-user-name" id="topbarUserName">—</span>
+                  <span class="topbar-user-email" id="topbarUserEmail">—</span>
+                </div>
+                <button type="button" class="btn-logout" id="logoutBtn">Log Out</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="topbar-row-secondary">
+            <div class="topbar-filters">
+              <select id="filterStatus" class="select-input">
+                <option value="all">All Status</option>
+                <option value="healthy">🟢 Healthy</option>
+                <option value="reorder">🔴 Needs Reorder</option>
+              </select>
+
+              <select id="categoryFilter" class="select-input">
+                <option value="all">All Categories</option>
+              </select>
+
+              <select id="sortBy" class="select-input">
+                <option value="name">Sort: Name</option>
+                <option value="stock">Sort: Stock</option>
+                <option value="demand">Sort: Demand</option>
+                <option value="reorder">Sort: Reorder Point</option>
+              </select>
+            </div>
+
+            <div class="topbar-cta-group">
+              <button
+                type="button"
+                id="openVoiceModalBtn"
+                class="btn btn-voice"
+                title="Record a short voice message"
+              >
+                🎤 Voice Message
+              </button>
+              <button type="button" id="manageCategoriesBtn" class="btn btn-ghost">
+                Categories
+              </button>
+              <button type="button" id="openAddProductBtn" class="btn btn-primary">
+                + Add Product
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main class="content">
+          <!-- ===== LOCKED STORE VIEW ===== -->
+          <section id="storeLockedPanel" class="panel store-locked-panel hidden">
+            <div class="store-locked-icon">🔒</div>
+            <h2 id="storeLockedTitle">Store is Locked</h2>
+            <p class="panel-subtitle">
+              Enter this store's MPIN to view its inventory, sales, and voice notes.
+            </p>
+            <div class="store-locked-actions">
+              <button type="button" class="btn btn-primary" id="unlockStorePromptBtn">
+                Enter Store MPIN
+              </button>
+              <button type="button" class="btn btn-ghost" id="switchStoreFromLockedBtn">
+                Switch / Manage Stores
+              </button>
+            </div>
+          </section>
+
+          <!-- ===== DASHBOARD VIEW ===== -->
+          <div id="dashboardView">
+            <section class="stats-grid">
+              <div class="stat-card">
+                <span class="stat-label">Total Products</span>
+                <span class="stat-value" id="statTotalProducts">0</span>
+              </div>
+              <div class="stat-card stat-healthy">
+                <span class="stat-label">Healthy</span>
+                <span class="stat-value" id="statHealthy">0</span>
+              </div>
+              <div class="stat-card stat-danger">
+                <span class="stat-label">Needs Reorder</span>
+                <span class="stat-value" id="statReorder">0</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Total Sales Entries</span>
+                <span class="stat-value" id="statTotalSales">0</span>
+              </div>
+              <div class="stat-card stat-card-usd">
+                <span class="stat-label">Inventory Value (Cost)</span>
+                <span class="stat-value" id="statInventoryValue">₹0</span>
+                <span class="stat-subvalue" id="statInventoryValueUsd">Fetching live USD rate…</span>
+              </div>
+            </section>
+
+            <section id="alertBanner" class="alert-banner hidden">
+              <span class="alert-icon">&#9888;</span>
+              <span id="alertText"></span>
+            </section>
+
+            <section class="panel eod-summary-card" id="eodSummaryCard">
+              <div class="eod-header">
+                <div>
+                  <span class="eod-eyebrow" id="eodEyebrow">End-of-Day Summary</span>
+                  <h2 id="eodHeading">Today's Closing Snapshot</h2>
+                </div>
+                <div class="eod-actions no-print">
+                  <button type="button" class="btn btn-ghost btn-sm" id="eodViewDailyBtn">
+                    View Daily Sales
+                  </button>
+                  <button type="button" class="btn btn-primary btn-sm" id="eodPrintBtn">
+                    🖨 Print Today's Sales
+                  </button>
+                </div>
+              </div>
+
+              <div class="eod-metrics-grid">
+                <div class="eod-metric">
+                  <span class="eod-metric-label">Units Sold Today</span>
+                  <span class="eod-metric-value mono" id="eodUnitsSold">0</span>
+                </div>
+                <div class="eod-metric">
+                  <span class="eod-metric-label">Today's Revenue</span>
+                  <span class="eod-metric-value mono" id="eodRevenue">₹0</span>
+                </div>
+                <div class="eod-metric eod-metric-success">
+                  <span class="eod-metric-label">Today's Profit</span>
+                  <span class="eod-metric-value mono" id="eodProfit">₹0</span>
+                </div>
+                <div class="eod-metric eod-metric-success" id="eodLowStockCard">
+                  <span class="eod-metric-label">Low-Stock Items</span>
+                  <span class="eod-metric-value mono" id="eodLowStockCount">0</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel top-products-panel">
+              <div class="panel-header">
+                <h2>Top Selling Products</h2>
+                <p class="panel-subtitle">
+                  Ranked by total units sold across all recorded sales
+                </p>
+              </div>
+              <p id="topProductsEmpty" class="empty-state">
+                No sales recorded yet. Record a sale to see your top sellers here.
+              </p>
+              <div id="topProductsList" class="top-products-list hidden"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>Inventory Overview</h2>
+                <p class="panel-subtitle">
+                  Live stock levels, demand forecast &amp; reorder status
+                </p>
+              </div>
+
+              <div class="table-scroll">
+                <table class="data-table" id="productsTable">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Category</th>
+                      <th>Cost Price</th>
+                      <th>Selling Price</th>
+                      <th>Current Stock</th>
+                      <th>Avg Demand / day</th>
+                      <th>Lead Time</th>
+                      <th>Safety Stock</th>
+                      <th>Reorder Point</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="productsTableBody"></tbody>
+                </table>
+                <p id="emptyState" class="empty-state">
+                  No products yet. Click <strong>+ Add Product</strong> to get started.
+                </p>
+              </div>
+            </section>
+          </div>
+
+          <!-- ===== SOLD PRODUCTS VIEW ===== -->
+          <div id="soldProductsView" class="hidden">
+            <div class="print-report-header">
+              <div>
+                <h1>InventoryPilot — Sales Report</h1>
+                <p id="printReportMeta"></p>
+              </div>
+              <div class="print-report-date" id="printReportDate"></div>
+            </div>
+
+            <div class="sales-view-toolbar no-print">
+              <div>
+                <h2 class="sales-view-heading">Sales &amp; Profit Summary</h2>
+                <p class="panel-subtitle">
+                  Review daily or all-time sales and print a formatted sales report
+                </p>
+              </div>
+              <button type="button" id="printSalesBtn" class="btn btn-primary">
+                🖨 Print Sales Data
+              </button>
+            </div>
+
+            <section class="stats-grid">
+              <div class="stat-card">
+                <span class="stat-label">Total Items Sold</span>
+                <span class="stat-value" id="statSoldTotalItems">0</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Total Revenue</span>
+                <span class="stat-value" id="statSoldTotalRevenue">₹0</span>
+              </div>
+              <div class="stat-card stat-healthy">
+                <span class="stat-label">Total Profit</span>
+                <span class="stat-value" id="statSoldTotalProfit">₹0</span>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>Daily Sales</h2>
+                <p class="panel-subtitle">
+                  Pick a date to see exactly which products sold that day, and their revenue &amp; profit
+                </p>
+              </div>
+
+              <div class="daily-sales-controls">
+                <label for="dailySalesDate">Date</label>
+                <input type="date" id="dailySalesDate" />
+              </div>
+
+              <div class="daily-sales-summary" id="dailySalesSummary">
+                <div class="daily-summary-chip">
+                  <span class="daily-summary-label">Items Sold</span>
+                  <span class="daily-summary-value" id="dailyItemsSold">0</span>
+                </div>
+                <div class="daily-summary-chip">
+                  <span class="daily-summary-label">Revenue</span>
+                  <span class="daily-summary-value" id="dailyRevenue">₹0</span>
+                </div>
+                <div class="daily-summary-chip daily-summary-chip-success">
+                  <span class="daily-summary-label">Profit</span>
+                  <span class="daily-summary-value" id="dailyProfit">₹0</span>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="data-table" id="dailySalesTable">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Category</th>
+                      <th>Units Sold</th>
+                      <th>Revenue</th>
+                      <th>Profit</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dailySalesTableBody"></tbody>
+                </table>
+                <p id="dailySalesEmptyState" class="empty-state">
+                  No sales recorded on this date.
+                </p>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>Sold Products</h2>
+                <p class="panel-subtitle">
+                  Every product with at least one recorded sale, with revenue &amp; profit at current prices
+                </p>
+              </div>
+
+              <div class="table-scroll">
+                <table class="data-table" id="soldProductsTable">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Category</th>
+                      <th>Units Sold</th>
+                      <th>Revenue</th>
+                      <th>Profit</th>
+                    </tr>
+                  </thead>
+                  <tbody id="soldProductsTableBody"></tbody>
+                </table>
+                <p id="soldProductsEmptyState" class="empty-state">
+                  No sales recorded yet. Record a sale to see it here.
+                </p>
+              </div>
+            </section>
+          </div>
+
+          <!-- ===== REORDER ALERTS VIEW ===== -->
+          <div id="reorderView" class="hidden">
+            <section class="panel">
+              <div class="panel-header">
+                <h2>Reorder Alerts</h2>
+                <p class="panel-subtitle">
+                  Only products that have dropped to or below their reorder point, with current stock left
+                </p>
+              </div>
+
+              <div class="table-scroll">
+                <table class="data-table" id="reorderTable">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Category</th>
+                      <th>Cost Price</th>
+                      <th>Selling Price</th>
+                      <th>Current Stock</th>
+                      <th>Avg Demand / day</th>
+                      <th>Lead Time</th>
+                      <th>Safety Stock</th>
+                      <th>Reorder Point</th>
+                      <th>Reorder</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reorderTableBody"></tbody>
+                </table>
+                <p id="reorderEmptyState" class="empty-state">
+                  Nothing needs reordering right now — all stock levels are healthy.
+                </p>
+              </div>
+            </section>
+          </div>
+
+          <!-- ===== VOICE NOTES VIEW ===== -->
+          <div id="voiceNotesView" class="hidden">
+            <section class="panel">
+              <div class="panel-header voice-panel-header">
+                <div>
+                  <h2>Voice Messages</h2>
+                  <p class="panel-subtitle">
+                    Short voice notes recorded by anyone who prefers speaking instead of filling out forms
+                  </p>
+                </div>
+                <button type="button" class="btn btn-primary" id="voicePanelRecordBtn">
+                  🎤 Record Voice Message
+                </button>
+              </div>
+
+              <p id="voiceEmptyState" class="empty-state">
+                No voice messages yet. Click <strong>🎤 Record Voice Message</strong> to send one.
+              </p>
+              <div id="voiceMessagesList" class="voice-messages-list hidden"></div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- ============ MODALS ============ -->
+    <!-- Product Modal -->
+    <div id="productModal" class="modal-overlay hidden">
+      <div class="modal">
+        <div class="modal-header">
+          <h3 id="productModalTitle">Add Product</h3>
+          <button type="button" class="modal-close" data-close-modal="productModal">&times;</button>
+        </div>
+        <form id="productForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group form-group-photo">
+              <label>Product Photo</label>
+              <div class="photo-upload" id="photoUploadBox">
+                <img id="photoPreview" class="hidden" alt="Preview" />
+                <span id="photoPlaceholder">Click to upload image</span>
+              </div>
+              <input type="file" id="productImage" accept="image/*" class="hidden" />
+            </div>
+
+            <div class="form-group">
+              <label for="productName">Product Name *</label>
+              <input type="text" id="productName" placeholder="e.g. iPhone 18 Pro" />
+              <span class="error-text" id="productNameError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="productCategory">Category *</label>
+              <div class="category-select-row">
+                <select id="productCategory">
+                  <option value="">-- Select a category --</option>
+                </select>
+                <button
+                  type="button"
+                  class="btn-icon-sm"
+                  id="manageCategoriesFromProductBtn"
+                  title="Manage Categories"
+                >
+                  +
+                </button>
+              </div>
+              <span class="error-text" id="productCategoryError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="productCP">Cost Price (₹) *</label>
+              <input type="number" id="productCP" placeholder="0" min="0" />
+              <span class="error-text" id="productCPError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="productSP">Selling Price (₹) *</label>
+              <input type="number" id="productSP" placeholder="0" min="0" />
+              <span class="error-text" id="productSPError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="productStock">Current Stock *</label>
+              <input type="number" id="productStock" placeholder="0" min="0" />
+              <span class="error-text" id="productStockError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="productLeadTime">Lead Time (days) *</label>
+              <input type="number" id="productLeadTime" placeholder="0" min="0" />
+              <span class="error-text" id="productLeadTimeError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="productSafetyStock">Safety Stock *</label>
+              <input type="number" id="productSafetyStock" placeholder="0" min="0" />
+              <span class="error-text" id="productSafetyStockError"></span>
+            </div>
+
+            <div class="form-group form-group-suppliers">
+              <div class="suppliers-label-row">
+                <label>Bought From / Supplier Companies</label>
+                <button type="button" class="btn btn-ghost btn-sm" id="addSupplierRowBtn">
+                  + Add Another Company
+                </button>
+              </div>
+              <div class="suppliers-rows" id="suppliersRowsContainer"></div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-close-modal="productModal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="saveProductBtn">Save Product</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Sale Modal -->
+    <div id="saleModal" class="modal-overlay hidden">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h3>Record a Sale</h3>
+          <button type="button" class="modal-close" data-close-modal="saleModal">&times;</button>
+        </div>
+        <form id="saleForm" novalidate>
+          <div class="form-group">
+            <label for="saleProduct">Product *</label>
+            <select id="saleProduct">
+              <option value="">-- Select a product --</option>
+            </select>
+            <span class="error-text" id="saleProductError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="saleQuantity">Quantity Sold *</label>
+            <input type="number" id="saleQuantity" placeholder="0" min="1" />
+            <span class="error-text" id="saleQuantityError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="saleDate">Date *</label>
+            <input type="date" id="saleDate" />
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-close-modal="saleModal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="saveSaleBtn">Record Sale</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Reorder Modal -->
+    <div id="reorderModal" class="modal-overlay hidden">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Reorder Product</h3>
+          <button type="button" class="modal-close" data-close-modal="reorderModal">&times;</button>
+        </div>
+        <form id="reorderForm" novalidate>
+          <div class="reorder-product-banner">
+            <div>
+              <strong id="reorderProductName">—</strong>
+              <span class="reorder-stock-sub" id="reorderStockSub">Current stock: 0 unit(s)</span>
+            </div>
+            <span class="product-category" id="reorderProductCategory">—</span>
+          </div>
+
+          <div class="form-group">
+            <label>Order From (Select Company / Supplier) *</label>
+            <div class="reorder-supplier-cards" id="reorderSupplierCards"></div>
+            <input
+              type="text"
+              id="reorderCustomSupplier"
+              class="reorder-custom-supplier-input hidden"
+              placeholder="Enter company / supplier name (e.g. Apple Distro)"
+            />
+            <span class="error-text" id="reorderDealerError"></span>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="reorderQuantity">Quantity to Reorder *</label>
+              <input type="number" id="reorderQuantity" placeholder="0" min="1" />
+              <span class="error-text" id="reorderQuantityError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="reorderUnitPrice">Unit Price (₹) *</label>
+              <input type="number" id="reorderUnitPrice" min="0" step="0.01" />
+              <span class="error-text" id="reorderUnitPriceError"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="reorderExpectedDate">Expected Delivery Date</label>
+            <input type="text" id="reorderExpectedDate" disabled />
+          </div>
+
+          <div class="form-group">
+            <label for="reorderNotes">Notes</label>
+            <textarea
+              id="reorderNotes"
+              rows="2"
+              placeholder="Optional — e.g. delivery instructions"
+            ></textarea>
+          </div>
+
+          <div class="reorder-total-bill">
+            <span class="reorder-total-bill-label" id="reorderTotalLabel">Total Bill</span>
+            <span class="reorder-total-bill-value" id="reorderTotalBill">₹0</span>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-close-modal="reorderModal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="placeReorderBtn">Place Reorder</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Categories Modal -->
+    <div id="categoriesModal" class="modal-overlay hidden">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h3>Manage Categories</h3>
+          <button type="button" class="modal-close" data-close-modal="categoriesModal">&times;</button>
+        </div>
+        <div class="categories-modal-body">
+          <form id="categoryForm" novalidate class="category-add-form">
+            <div class="form-group">
+              <label for="newCategoryName">New Category</label>
+              <div class="category-add-row">
+                <input type="text" id="newCategoryName" placeholder="e.g. Electronics" />
+                <button type="submit" class="btn btn-primary" id="addCategoryBtn">Add</button>
+              </div>
+              <span class="error-text" id="categoryError"></span>
+            </div>
+          </form>
+
+          <p id="categoriesEmptyState" class="empty-state">
+            No categories yet. Add your first one above.
+          </p>
+          <ul id="categoriesList" class="categories-list hidden"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Voice Message Modal -->
+    <div id="voiceMessageModal" class="modal-overlay hidden">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Voice Command &amp; Message</h3>
+          <button type="button" class="modal-close" data-close-modal="voiceMessageModal">&times;</button>
+        </div>
+        <form id="voiceForm">
+          <p class="voice-helper-text">
+            Speak naturally to mark an item sold, reorder stock, or leave a voice note.<br />
+            Try saying: <em>&ldquo;Sold 3 Wireless Ergonomic Mouse&rdquo;</em> or
+            <em>&ldquo;Reorder 20 Mechanical Gaming Keyboard&rdquo;</em>.
+          </p>
+
+          <div class="form-group">
+            <label>Topic</label>
+            <div class="voice-topic-pills" id="voiceTopicPills">
+              <button type="button" class="voice-topic-pill active" data-topic="General Note">General Note</button>
+              <button type="button" class="voice-topic-pill" data-topic="Sale Update">Sale Update</button>
+              <button type="button" class="voice-topic-pill" data-topic="Reorder Request">Reorder Request</button>
+              <button type="button" class="voice-topic-pill" data-topic="Help Needed">Help Needed</button>
+            </div>
+          </div>
+
+          <div class="voice-recorder-box">
+            <div id="voiceRecordControls">
+              <button type="button" id="voiceRecordCircleBtn" class="voice-record-circle" aria-label="Start recording">
+                <span class="voice-record-icon" id="voiceRecordIcon">🎤</span>
+              </button>
+              <div class="voice-timer mono" id="voiceTimer">00:00 / 01:00</div>
+              <p class="voice-status-label" id="voiceStatusLabel">Tap the microphone to start recording</p>
+            </div>
+
+            <div id="voicePreviewBox" class="voice-preview-box hidden">
+              <span class="voice-preview-ready" id="voicePreviewReady">Recorded (00:01)</span>
+              <audio controls id="voicePreviewAudio" class="voice-audio-player"></audio>
+              <button type="button" class="btn btn-ghost btn-sm" id="voiceRerecordBtn">Re-record</button>
+            </div>
+
+            <p class="error-text voice-error hidden" id="voiceMicError"></p>
+          </div>
+
+          <div class="form-group hidden" id="voiceTranscriptGroup">
+            <label for="voiceTranscript">Spoken Transcript / Note</label>
+            <textarea
+              id="voiceTranscript"
+              rows="2"
+              placeholder='e.g. "Sold 2 Wireless Mouse" or "Reorder 15 Headphones"'
+            ></textarea>
+          </div>
+
+          <div class="voice-action-card hidden" id="voiceActionCard">
+            <div class="voice-action-header">
+              <span class="voice-action-title" id="voiceActionTitle">Inventory Action (Optional)</span>
+            </div>
+            <div class="voice-topic-pills" id="voiceActionPills">
+              <button type="button" class="voice-topic-pill active" data-action="none">Voice Note Only</button>
+              <button type="button" class="voice-topic-pill" data-action="sale">Mark Item Sold</button>
+              <button type="button" class="voice-topic-pill" data-action="reorder">Place Reorder</button>
+            </div>
+            <div class="voice-action-fields hidden" id="voiceActionFields">
+              <div class="form-group">
+                <label for="voiceActionProduct">Product *</label>
+                <select id="voiceActionProduct">
+                  <option value="">-- Select a product --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="voiceActionQuantity">Quantity *</label>
+                <input type="number" id="voiceActionQuantity" min="1" value="1" />
+              </div>
+            </div>
+            <p class="voice-action-bill hidden" id="voiceActionBill"></p>
+            <p class="error-text hidden" id="voiceActionError"></p>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-close-modal="voiceMessageModal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="voiceSendBtn" disabled>
+              Send Voice Message
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Stores Modal -->
+    <div id="storesModal" class="modal-overlay hidden">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>My Stores &amp; MPINs</h3>
+          <button type="button" class="modal-close" data-close-modal="storesModal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="voice-helper-text">
+            Manage all your stores under one account. Each store can have its own
+            <strong>unique 4&ndash;6 digit MPIN</strong> (different MPIN for each store).
+          </p>
+
+          <form id="createStoreForm" class="store-create-form" novalidate>
+            <div class="store-create-grid-3">
+              <div class="form-group">
+                <label for="newStoreName">New Store Name *</label>
+                <input type="text" id="newStoreName" placeholder="e.g. Downtown Branch" />
+              </div>
+              <div class="form-group">
+                <label for="newStoreLocation">Location (optional)</label>
+                <input type="text" id="newStoreLocation" placeholder="e.g. Main Market" />
+              </div>
+              <div class="form-group">
+                <label for="newStoreMpin">Store MPIN (4-6 digits)</label>
+                <div class="password-field-wrapper">
+                  <input
+                    type="password"
+                    inputmode="numeric"
+                    maxlength="6"
+                    id="newStoreMpin"
+                    placeholder="Optional"
+                  />
+                  <button type="button" class="toggle-password-btn" id="toggleNewStoreMpin" aria-label="Show MPIN">
+                    👁️
+                  </button>
+                </div>
+              </div>
+            </div>
+            <span class="error-text" id="createStoreError"></span>
+            <div class="store-create-actions">
+              <button type="submit" class="btn btn-primary" id="createStoreBtn">+ Add Store</button>
+            </div>
+          </form>
+
+          <ul class="stores-list" id="storesList"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Store MPIN Modal -->
+    <div id="storeMpinModal" class="modal-overlay hidden">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h3>Unlock Store</h3>
+          <button type="button" class="modal-close hidden" id="storeMpinCloseBtn">&times;</button>
+        </div>
+        <form id="storeMpinForm" novalidate>
+          <p class="voice-helper-text" id="storeMpinDesc"></p>
+
+          <div class="form-group">
+            <label for="unlockStoreMpinInput">Store MPIN *</label>
+            <div class="password-field-wrapper">
+              <input
+                type="password"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                maxlength="6"
+                id="unlockStoreMpinInput"
+                placeholder="Enter 4-6 digit MPIN"
+              />
+              <button type="button" class="toggle-password-btn" id="toggleUnlockMpin" aria-label="Show MPIN">
+                👁️
+              </button>
+            </div>
+            <span class="error-text" id="unlockMpinError"></span>
+          </div>
+
+          <div class="modal-footer mpin-modal-footer">
+            <button type="button" class="btn btn-ghost btn-sm" id="mpinSwitchStoreBtn">
+              Switch Store
+            </button>
+            <div class="row-actions">
+              <button type="button" class="btn btn-ghost hidden" id="mpinCancelBtn">Cancel</button>
+              <button type="submit" class="btn btn-primary" id="unlockMpinSubmitBtn">
+                Unlock Store
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">
+      <span class="toast-message" id="toastMessage"></span>
+      <button type="button" class="toast-action-btn hidden" id="toastActionBtn"></button>
+    </div>
+
+    <script type="module" src="js/dashboard.js"></script>
+  </body>
+</html>

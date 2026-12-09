@@ -1,0 +1,7 @@
+CE1/node_modules
+CE1/data/*.json
+CE2/node_modules
+CE2/.env
+FE/node_modules
+FE/dist
+.env
