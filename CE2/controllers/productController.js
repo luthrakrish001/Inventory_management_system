@@ -28,7 +28,7 @@ function normalizeSuppliers(suppliers, fallbackDealer) {
         .filter((s) => s && s.name !== "")
     : [];
 
-  // Deduplicate by lowercase company name
+  
   const seen = new Set();
   const unique = [];
   for (const item of list) {
@@ -74,7 +74,7 @@ const createProduct = async (req, res, next) => {
       });
     }
 
-    // Check duplicate name within active store/account
+    
     const dupQuery = applyStoreScope(
       { name: { $regex: new RegExp(`^${escapeRegex(name.trim())}$`, "i") } },
       req
@@ -139,7 +139,7 @@ const getProducts = async (req, res, next) => {
       conditions.push({ category: req.query.category });
     }
 
-    // Filter by low stock / needs reorder
+    
     if (req.query.status === "reorder") {
       conditions.push({ $expr: { $lte: ["$stock", "$safetyStock"] } });
     } else if (req.query.status === "healthy") {
@@ -151,7 +151,7 @@ const getProducts = async (req, res, next) => {
       req
     );
 
-    // Sorting
+    
     let sortOptions = { createdAt: -1 };
     if (req.query.sortBy) {
       switch (req.query.sortBy) {
@@ -239,7 +239,7 @@ const updateProduct = async (req, res, next) => {
       suppliers,
     } = req.body;
 
-    // Check duplicate name if name changed (within same store)
+    
     if (name && name.trim().toLowerCase() !== product.name.toLowerCase()) {
       const dupQuery = {
         _id: { $ne: product._id },
@@ -306,7 +306,6 @@ const deleteProduct = async (req, res, next) => {
     }
 
 
-    // Cascade delete: delete sales and reorders for this product
     await Sale.deleteMany({ productId: product._id });
     await Reorder.deleteMany({ productId: product._id });
 
