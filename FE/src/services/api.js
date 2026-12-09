@@ -1,5 +1,18 @@
 
+// api
 
+const API_BASE_URL =
+  window.location.port === "5000" || window.location.port === "5173" || !window.location.port
+    ? "/api"
+    : `http://${window.location.hostname || "localhost"}:5000/api`;
+
+export function getAuthToken() {
+  try {
+    return sessionStorage.getItem("token") || "";
+  } catch {
+    return "";
+  }
+}
 export function getActiveStoreId() {
   try {
     return sessionStorage.getItem("activeStoreId") || "";
