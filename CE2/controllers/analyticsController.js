@@ -15,7 +15,7 @@ const getDashboardAnalytics = async (req, res, next) => {
     const sales = await Sale.find(scope);
     const reorders = await Reorder.find(scope);
 
-    // Calculate inventory metrics
+    
     let totalStockUnits = 0;
     let totalInventoryCostValue = 0;
     let totalPotentialRetailValue = 0;
@@ -36,7 +36,7 @@ const getDashboardAnalytics = async (req, res, next) => {
       }
     });
 
-    // Calculate sales metrics
+    
     let totalRevenue = 0;
     let totalUnitsSold = 0;
     sales.forEach((s) => {
@@ -44,7 +44,7 @@ const getDashboardAnalytics = async (req, res, next) => {
       totalUnitsSold += s.quantity;
     });
 
-    // Calculate reorder metrics
+    
     let totalReordersCount = reorders.length;
     let totalReorderCost = reorders.reduce((acc, curr) => acc + (curr.totalCost || 0), 0);
 
