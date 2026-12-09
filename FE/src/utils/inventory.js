@@ -251,6 +251,7 @@ export function getProductForecast(product, sales) {
   return { averageDemand, reorderPoint, status };
 }
 
+
 function buildSalesBreakdown(salesList, products) {
   const productMap = new Map(products.map((p) => [p.id, p]));
   const totalsByProductId = salesList.reduce((totals, sale) => {
