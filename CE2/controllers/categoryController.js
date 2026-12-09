@@ -44,7 +44,7 @@ const createCategory = async (req, res, next) => {
     const trimmedName = name.trim();
     const userId = req.user ? req.user._id : null;
 
-    // Check duplicate within active store/account
+    
     const dupQuery = applyStoreScope(
       { name: { $regex: new RegExp(`^${escapeRegex(trimmedName)}$`, "i") } },
       req
@@ -83,7 +83,7 @@ const deleteCategory = async (req, res, next) => {
     const { id } = req.params;
     let query = {};
 
-    // Support deleting by ObjectId or by Category Name (scoped to active store)
+    
     if (id.match(/^[0-9a-fA-F]{24}$/)) {
       query._id = id;
     } else {
