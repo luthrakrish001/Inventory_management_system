@@ -35,7 +35,7 @@ const recordSale = async (req, res, next) => {
       });
     }
 
-    // Verify stock availability
+    
     if (qty > product.stock) {
       return res.status(400).json({
         success: false,
@@ -43,11 +43,11 @@ const recordSale = async (req, res, next) => {
       });
     }
 
-    // Deduct stock from product
+    
     product.stock -= qty;
     await product.save();
 
-    // Create sale record
+    
     const sale = await Sale.create({
       user: userId,
       store: product.store || req.storeId || null,
@@ -79,12 +79,12 @@ const getSales = async (req, res, next) => {
   try {
     const query = applyStoreScope({}, req);
 
-    // Filter by product ID
+    
     if (req.query.productId) {
       query.productId = req.query.productId;
     }
 
-    // Filter by specific date (e.g. YYYY-MM-DD)
+    
     if (req.query.date) {
       const targetDate = new Date(req.query.date);
       const startOfDay = new Date(targetDate.setHours(0, 0, 0, 0));
@@ -143,7 +143,7 @@ const deleteSale = async (req, res, next) => {
       });
     }
 
-    // Restore stock if restoreStock flag is passed (defaults to true)
+    
     if (req.query.restoreStock !== "false") {
       await Product.findByIdAndUpdate(sale.productId, {
         $inc: { stock: sale.quantity },
