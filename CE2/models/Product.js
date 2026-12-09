@@ -1,5 +1,4 @@
 const mongoose = require("mongoose");
-
 const productSchema = new mongoose.Schema(
   {
     user: {
@@ -85,10 +84,7 @@ const productSchema = new mongoose.Schema(
     toObject: { virtuals: true },
   }
 );
-
 productSchema.index({ user: 1, name: 1 });
-
-// Virtual to calculate profit margin
 productSchema.virtual("profitMargin").get(function () {
   const sp = typeof this.sellingPrice === "number" ? this.sellingPrice : 0;
   const cp = typeof this.costPrice === "number" ? this.costPrice : 0;
@@ -97,12 +93,9 @@ productSchema.virtual("profitMargin").get(function () {
   }
   return 0;
 });
-
-// Virtual to calculate total inventory value for this product
 productSchema.virtual("inventoryValue").get(function () {
   const st = typeof this.stock === "number" ? this.stock : 0;
   const cp = typeof this.costPrice === "number" ? this.costPrice : 0;
   return Number((st * cp).toFixed(2));
 });
-
 module.exports = mongoose.model("Product", productSchema);
