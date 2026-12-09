@@ -43,7 +43,7 @@ const placeReorder = async (req, res, next) => {
       });
     }
 
-    // 1) Create Reorder record
+    
     const reorder = await Reorder.create({
       user: userId,
       store: product.store || req.storeId || null,
@@ -59,7 +59,7 @@ const placeReorder = async (req, res, next) => {
       status: "Ordered",
     });
 
-    // 2) Restock product and update supplier/cost price
+    
     product.stock += qty;
     product.costPrice = price;
     if (dealer && dealer.trim()) {
