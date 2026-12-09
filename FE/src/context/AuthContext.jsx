@@ -4,7 +4,6 @@ import { AuthAPI } from "../services/api";
 const SESSION_USER_KEY = "currentUser";
 const AuthContext = createContext(null);
 
-// Clear legacy localStorage entries once on module load
 try {
   const legacyKeys = ["currentUser", "token", "products", "sales", "categories", "reorders", "users"];
   legacyKeys.forEach((k) => localStorage.removeItem(k));
