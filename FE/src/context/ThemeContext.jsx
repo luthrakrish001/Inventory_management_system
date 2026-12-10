@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useState } from "react";
-
 const THEME_KEY = "theme";
 const ThemeContext = createContext(null);
 
