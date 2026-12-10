@@ -1,6 +1,5 @@
 const VoiceMessage = require("../models/VoiceMessage");
 const { applyStoreScope } = require("../middleware/storeMiddleware");
-
 const ALLOWED_CATEGORIES = ["General Note", "Sale Update", "Reorder Request", "Help Needed"];
 const ALLOWED_ACTION_TYPES = ["none", "sale", "reorder"];
 
