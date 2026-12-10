@@ -133,7 +133,6 @@ export function validateLogin(values) {
   return { isValid: Object.keys(errors).length === 0, errors };
 }
 
-/* ================= INVENTORY VALIDATION ================= */
 export function validateProduct(values, products, editingId) {
   const errors = {};
   if (!values.name || values.name.trim() === "") {
