@@ -1,8 +1,5 @@
-
 import { createContext, useCallback, useContext, useRef, useState } from "react";
-
 const ToastContext = createContext(null);
-
 export function ToastProvider({ children }) {
   const [toast, setToast] = useState({
     visible: false,
