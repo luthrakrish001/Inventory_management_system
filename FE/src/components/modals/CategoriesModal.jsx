@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { validateCategoryName } from "../../utils/inventory";
 import { useToast } from "../../context/ToastContext";
