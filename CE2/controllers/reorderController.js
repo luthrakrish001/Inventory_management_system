@@ -1,7 +1,6 @@
 const Reorder = require("../models/Reorder");
 const Product = require("../models/Product");
 const { applyStoreScope } = require("../middleware/storeMiddleware");
-
 /**
  * @desc    Place a reorder & restock product
  * @route   POST /api/reorders

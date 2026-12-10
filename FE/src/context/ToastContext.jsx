@@ -1,8 +1,5 @@
-
 import { createContext, useCallback, useContext, useRef, useState } from "react";
-
 const ToastContext = createContext(null);
-
 export function ToastProvider({ children }) {
   const [toast, setToast] = useState({
     visible: false,
@@ -13,6 +10,8 @@ export function ToastProvider({ children }) {
   });
   const [runningAction, setRunningAction] = useState(false);
   const timerRef = useRef(null);
+
+  
 
   const hideToast = useCallback(() => {
     if (timerRef.current) {

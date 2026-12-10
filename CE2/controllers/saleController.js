@@ -1,7 +1,6 @@
 const Sale = require("../models/Sale");
 const Product = require("../models/Product");
 const { applyStoreScope } = require("../middleware/storeMiddleware");
-
 /**
  * @desc    Record a new sale & decrease product stock
  * @route   POST /api/sales

@@ -118,7 +118,7 @@ export default function VoiceMessageModal({
     };
   }, [isOpen, resetRecording, stopMediaTracks]);
 
-  // Auto-detect Sale or Reorder command from spoken/typed transcript
+  
   useEffect(() => {
     if (manualOverride || !transcript.trim()) return;
     const parsed = parseVoiceCommand(transcript, products, category);

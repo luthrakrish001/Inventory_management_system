@@ -62,17 +62,17 @@ export default function DashboardPage() {
   const [sales, setSales] = useState([]);
   const [voiceMessages, setVoiceMessages] = useState([]);
 
-  // Filters & sorting
+
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [sortBy, setSortBy] = useState("name");
   const [dailySalesDate, setDailySalesDate] = useState(getTodayDate);
 
-  // USD conversion
+
   const [usdRate, setUsdRate] = useState(undefined); // undefined=loading, null=unavailable, number=rate
 
-  // Modals
+
   const [productModalOpen, setProductModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [saleModalOpen, setSaleModalOpen] = useState(false);
@@ -212,7 +212,7 @@ export default function DashboardPage() {
 
     if (storeId === activeStoreId && !isActiveStoreLocked) return;
 
-    // Always require MPIN before switching to an MPIN-protected store
+
     if (chosen.hasMpin) {
       setStoreToken(chosen.id, "");
       setUnlockTick((t) => t + 1);
@@ -301,14 +301,14 @@ export default function DashboardPage() {
     }
   };
 
-  // Reset categoryFilter if the selected category was deleted
+
   useEffect(() => {
     if (categoryFilter !== "all" && !categories.includes(categoryFilter)) {
       setCategoryFilter("all");
     }
   }, [categories, categoryFilter]);
 
-  // Derived data
+
   const productsWithForecast = useMemo(
     () =>
       products.map((product) => ({

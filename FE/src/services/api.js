@@ -1,4 +1,3 @@
-// api
 
 const API_BASE_URL = "https://inventory-management-system-1-t3vm.onrender.com/api"
 

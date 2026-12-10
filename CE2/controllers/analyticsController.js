@@ -2,7 +2,6 @@ const Product = require("../models/Product");
 const Sale = require("../models/Sale");
 const Reorder = require("../models/Reorder");
 const { applyStoreScope } = require("../middleware/storeMiddleware");
-
 /**
  * @desc    Get dashboard summary statistics & analytics
  * @route   GET /api/analytics/dashboard
