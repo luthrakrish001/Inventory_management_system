@@ -125,4 +125,12 @@ export default function LoginPage() {
             </button>
           </form>
 
-          
+          <p className="auth-switch">
+            Don&apos;t have an account? <Link to="/signup">Sign up</Link>
+          </p>
+        </div>
+      </div>
+    </>
+  );
+}
+
