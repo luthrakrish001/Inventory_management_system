@@ -1,9 +1,10 @@
 // api
 
-const API_BASE_URL =
-  window.location.port === "5000" || window.location.port === "5173" || !window.location.port
-    ? "/api"
-    : `http://${window.location.hostname || "localhost"}:5000/api`;
+const API_BASE_URL = "https://inventory-management-system-1-t3vm.onrender.com/api"
+
+// window.location.port === "5000" || window.location.port === "5173" || !window.location.port
+//   ? "/api"
+//   : `http://${window.location.hostname || "localhost"}:5000/api`;
 
 export function getAuthToken() {
   try {
@@ -28,7 +29,7 @@ export function setActiveStoreId(storeId) {
     } else {
       sessionStorage.removeItem("activeStoreId");
     }
-  } catch {}
+  } catch { }
 }
 
 function readStoreTokensMap() {
@@ -56,13 +57,13 @@ export function setStoreToken(storeId, token) {
       delete map[storeId];
     }
     sessionStorage.setItem("storeTokens", JSON.stringify(map));
-  } catch {}
+  } catch { }
 }
 
 export function clearAllStoreTokens() {
   try {
     sessionStorage.removeItem("storeTokens");
-  } catch {}
+  } catch { }
 }
 
 async function apiRequest(endpoint, options = {}) {
@@ -113,7 +114,7 @@ export const AuthAPI = {
       sessionStorage.setItem("token", res.token);
       try {
         localStorage.removeItem("token");
-      } catch {}
+      } catch { }
     }
     return res;
   },
@@ -126,7 +127,7 @@ export const AuthAPI = {
       sessionStorage.removeItem("activeStoreId");
       sessionStorage.removeItem("storeTokens");
       localStorage.removeItem("token");
-    } catch {}
+    } catch { }
   },
 };
 
