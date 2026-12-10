@@ -1,6 +1,5 @@
 import { createContext, useContext, useState } from "react";
 import { AuthAPI } from "../services/api";
-
 const SESSION_USER_KEY = "currentUser";
 const AuthContext = createContext(null);
 
