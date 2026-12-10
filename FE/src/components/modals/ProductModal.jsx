@@ -73,7 +73,7 @@ export default function ProductModal({
 
   if (!isOpen) return null;
 
-  // Preserve deleted category if editing an existing product that still uses it
+  
   const categoryOptions = [...categories];
   if (category && !categoryOptions.includes(category)) {
     categoryOptions.push(category);
