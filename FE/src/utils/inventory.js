@@ -214,7 +214,7 @@ export function validateCategoryName(name, categories) {
   return { isValid: true, error: null };
 }
 
-/* ================= FORECAST & ANALYTICS ================= */
+
 export function getSalesForProduct(sales, productId) {
   return sales
     .filter(
@@ -297,7 +297,7 @@ export function calculateTotalInventoryValue(products) {
   return products.reduce((total, product) => total + product.costPrice * product.stock, 0);
 }
 
-/* ================= VOICE COMMAND PARSER ================= */
+
 const NUMBER_WORDS = {
   zero: 0,
   one: 1,
@@ -439,7 +439,7 @@ export function parseVoiceCommand(transcript, products = [], selectedTopic = "")
     const normName = normalizeText(product.name);
     if (!normName) continue;
 
-    // Exact full-name substring match gets highest priority
+    
     if (normalized.includes(normName)) {
       bestProduct = product;
       bestScore = 1000 + normName.length;
@@ -455,7 +455,6 @@ export function parseVoiceCommand(transcript, products = [], selectedTopic = "")
     }
 
     if (matches > 0) {
-      // Favor higher fraction of product words matched
       const score = matches * 10 + matches / nameTokens.length;
       if (score > bestScore) {
         bestScore = score;
