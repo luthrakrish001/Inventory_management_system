@@ -6,7 +6,6 @@ const Sale = require("../models/Sale");
 const Reorder = require("../models/Reorder");
 const VoiceMessage = require("../models/VoiceMessage");
 const { signStoreToken, verifyStoreToken } = require("../middleware/storeMiddleware");
-
 const MPIN_REGEX = /^\d{4,6}$/;
 
 function escapeRegex(str) {
