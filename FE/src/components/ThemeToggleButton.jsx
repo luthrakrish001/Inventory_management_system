@@ -16,4 +16,4 @@ export default function ThemeToggleButton({ className = "" }) {
       {isDark ? "☀️" : "🌙"}
     </button>
   );
-}
+
