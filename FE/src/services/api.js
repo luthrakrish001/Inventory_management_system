@@ -1,4 +1,3 @@
-
 const API_BASE_URL =
   window.location.port === "5000" || window.location.port === "5173" || !window.location.port
     ? "/api"
