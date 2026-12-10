@@ -1,6 +1,5 @@
 const Category = require("../models/Category");
 const { applyStoreScope } = require("../middleware/storeMiddleware");
-
 function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
