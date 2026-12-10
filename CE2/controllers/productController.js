@@ -2,7 +2,6 @@ const Product = require("../models/Product");
 const Sale = require("../models/Sale");
 const Reorder = require("../models/Reorder");
 const { applyStoreScope } = require("../middleware/storeMiddleware");
-
 function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
