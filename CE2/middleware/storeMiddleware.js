@@ -1,7 +1,6 @@
 const mongoose = require("mongoose");
 const jwt = require("jsonwebtoken");
 const Store = require("../models/Store");
-
 function signStoreToken(store) {
   return jwt.sign(
     {
